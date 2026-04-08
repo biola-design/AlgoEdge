@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoEdge — Professional Trading Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0a0c10;--bg2:#0f1219;--bg3:#141820;--surface:#1a1f2e;--surface2:#222840;
+--border:#ffffff12;--border2:#ffffff20;--border3:#ffffff30;
+--text:#e8eaf0;--text2:#9aa0b4;--text3:#5a6070;
+--accent:#00d4ff;--accent2:#0099cc;--accent3:#7c3aed;
+--green:#00e676;--amber:#ffab00;--red:#ff5252;
+--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--font-mono:'Space Mono',monospace;
+--r:8px;--r2:12px;--r3:16px;--transition:0.2s ease;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit;font-size:inherit;color:inherit}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.92);backdrop-filter:blur(16px);border-bottom:0.5px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{font-family:var(--font-head);font-weight:800;font-size:1.25rem;color:var(--text);display:flex;align-items:center;gap:8px}
+.nav-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{padding:6px 14px;border-radius:var(--r);font-size:13px;color:var(--text2);transition:all var(--transition);font-family:var(--font-body);font-weight:500;cursor:pointer;border:0.5px solid transparent}
+.nav-link:hover,.nav-link.active{background:var(--surface);color:var(--text);border-color:var(--border)}
+.nav-cta{padding:7px 16px;border-radius:var(--r);font-size:13px;font-weight:500;background:var(--accent);color:#000;cursor:pointer;transition:all var(--transition);border:none;font-family:var(--font-body)}
+.nav-cta:hover{background:#00b8e0;transform:translateY(-1px)}
+
+/* PAGE WRAPPER */
+.page{display:none;animation:fadeIn 0.3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO */
+.hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(0,212,255,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(124,58,237,0.06) 0%,transparent 60%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:0.4;pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;border:0.5px solid var(--border2);background:var(--surface);font-size:12px;font-family:var(--font-mono);color:var(--accent);margin-bottom:2rem;letter-spacing:0.05em}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+h1{font-family:var(--font-head);font-size:clamp(2.4rem,6vw,4.5rem);font-weight:800;line-height:1.08;letter-spacing:-0.03em;max-width:800px;margin-bottom:1.5rem;color:var(--text)}
+h1 .accent{color:var(--accent)}
+.hero-sub{font-size:1.1rem;color:var(--text2);max-width:560px;line-height:1.7;margin-bottom:2.5rem;font-weight:300}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:4rem}
+.btn-primary{padding:12px 28px;background:var(--accent);color:#000;border-radius:var(--r);font-weight:500;font-size:14px;transition:all var(--transition);cursor:pointer;border:none;font-family:var(--font-body)}
+.btn-primary:hover{background:#00b8e0;transform:translateY(-2px)}
+.btn-secondary{padding:11px 28px;background:transparent;color:var(--text);border-radius:var(--r);font-weight:500;font-size:14px;transition:all var(--transition);cursor:pointer;border:0.5px solid var(--border3);font-family:var(--font-body)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.platforms-strip{display:flex;align-items:center;gap:2rem;justify-content:center;flex-wrap:wrap;padding:1.5rem 2rem;border-radius:var(--r2);border:0.5px solid var(--border);background:var(--bg2)}
+.platform-chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);font-family:var(--font-mono)}
+.platform-chip .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+
+/* SECTIONS */
+section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-label{font-family:var(--font-mono);font-size:11px;letter-spacing:0.15em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem}
+h2{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1.15;letter-spacing:-0.02em;color:var(--text);margin-bottom:1rem}
+.section-sub{color:var(--text2);font-size:1rem;max-width:560px;line-height:1.7;font-weight:300;margin-bottom:3rem}
+.divider{height:0.5px;background:var(--border);max-width:1200px;margin:0 auto}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:5rem}
+.stat-box{background:var(--bg);padding:2rem;text-align:center}
+.stat-num{font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--text);line-height:1}
+.stat-num span{color:var(--accent)}
+.stat-label{font-size:12px;color:var(--text3);margin-top:6px;font-family:var(--font-mono);letter-spacing:0.05em}
+
+/* CARDS */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.5rem;transition:all var(--transition);cursor:pointer;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,212,255,0.03) 0%,transparent 60%);opacity:0;transition:opacity var(--transition)}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card:hover::before{opacity:1}
+.card-icon{width:40px;height:40px;border-radius:var(--r);background:var(--surface);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:18px}
+.card-title{font-family:var(--font-head);font-weight:700;font-size:1.05rem;color:var(--text);margin-bottom:6px}
+.card-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.card-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-family:var(--font-mono);background:rgba(0,212,255,0.08);color:var(--accent);border:0.5px solid rgba(0,212,255,0.2);margin-top:12px}
+
+/* PRODUCT CARDS */
+.product-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:all var(--transition);cursor:pointer}
+.product-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.product-img{height:160px;background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.product-img-inner{font-family:var(--font-mono);font-size:11px;color:var(--text3);text-align:center;line-height:2}
+.product-body{padding:1.25rem}
+.product-platform{font-size:11px;font-family:var(--font-mono);color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px}
+.product-name{font-family:var(--font-head);font-weight:700;font-size:1.1rem;color:var(--text);margin-bottom:8px}
+.product-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem}
+.product-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.tag{padding:3px 10px;border-radius:100px;font-size:11px;font-family:var(--font-mono);background:var(--surface);border:0.5px solid var(--border);color:var(--text2)}
+.product-footer{display:flex;gap:8px;padding:0 1.25rem 1.25rem}
+.btn-sm{padding:7px 14px;border-radius:var(--r);font-size:12px;font-weight:500;font-family:var(--font-body);transition:all var(--transition);cursor:pointer}
+.btn-sm-primary{background:var(--accent);color:#000;border:none}
+.btn-sm-primary:hover{background:#00b8e0}
+.btn-sm-outline{background:transparent;color:var(--text2);border:0.5px solid var(--border2)}
+.btn-sm-outline:hover{border-color:var(--accent);color:var(--accent)}
+
+/* PLATFORM BLOCKS */
+.platform-block{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;padding:2.5rem;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);margin-bottom:1rem}
+.platform-block.reverse{direction:rtl}
+.platform-block.reverse>*{direction:ltr}
+.platform-num{font-family:var(--font-mono);font-size:3rem;font-weight:700;color:var(--border3);line-height:1;margin-bottom:1rem}
+.platform-name{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:8px}
+.platform-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1.5rem}
+.platform-features{display:flex;flex-direction:column;gap:8px}
+.pf{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2)}
+.pf::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.platform-visual{background:var(--surface);border-radius:var(--r2);border:0.5px solid var(--border);height:200px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text3);text-align:center;line-height:2}
+
+/* DOCS */
+.docs-layout{display:grid;grid-template-columns:220px 1fr;gap:2rem}
+.docs-sidebar{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.25rem;height:fit-content;position:sticky;top:80px}
+.docs-cat{font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;color:var(--text3);text-transform:uppercase;padding:8px 0 4px;margin-top:4px}
+.docs-link{padding:6px 10px;border-radius:var(--r);font-size:13px;color:var(--text2);cursor:pointer;transition:all var(--transition);display:block;margin-bottom:2px}
+.docs-link:hover,.docs-link.active{background:var(--surface);color:var(--text)}
+.docs-content{min-height:600px}
+.docs-article{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:2rem}
+.docs-article h3{font-family:var(--font-head);font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:1rem}
+.docs-article p{color:var(--text2);line-height:1.8;margin-bottom:1rem;font-size:14px}
+.code-block{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r);padding:1rem;font-family:var(--font-mono);font-size:12px;color:#7dd3fc;margin:1rem 0;overflow-x:auto;line-height:1.8}
+.step-list{counter-reset:steps;list-style:none;display:flex;flex-direction:column;gap:1rem}
+.step-list li{counter-increment:steps;display:flex;gap:12px;font-size:14px;color:var(--text2);line-height:1.6}
+.step-list li::before{content:counter(steps);width:24px;height:24px;border-radius:50%;background:var(--surface);border:0.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--accent);flex-shrink:0;margin-top:2px}
+
+/* SUPPORT */
+.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.contact-form{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:2rem}
+.contact-form h3{font-family:var(--font-head);font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:1.5rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:12px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.05em;margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 14px;background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:all var(--transition)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:120px}
+.contact-info{display:flex;flex-direction:column;gap:1rem}
+.contact-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.5rem;display:flex;gap:1rem;align-items:flex-start}
+.contact-card-icon{width:40px;height:40px;border-radius:var(--r);background:var(--surface);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.contact-card-title{font-family:var(--font-head);font-weight:600;color:var(--text);font-size:14px;margin-bottom:4px}
+.contact-card-text{font-size:13px;color:var(--text2);line-height:1.5}
+
+/* ABOUT */
+.about-hero{padding:4rem 2rem;text-align:center;max-width:700px;margin:0 auto}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:4rem}
+.value-card{padding:1.5rem;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2)}
+.value-icon{font-size:24px;margin-bottom:1rem}
+.value-title{font-family:var(--font-head);font-weight:700;color:var(--text);margin-bottom:6px}
+.value-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* LEGAL */
+.legal-content{max-width:760px;margin:0 auto;padding:3rem 2rem}
+.legal-content h2{font-family:var(--font-head);font-size:1.8rem;font-weight:700;color:var(--text);margin-bottom:0.5rem}
+.legal-content h3{font-family:var(--font-head);font-size:1.1rem;font-weight:600;color:var(--text);margin:2rem 0 0.5rem}
+.legal-content p{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:1rem}
+.legal-date{font-size:12px;font-family:var(--font-mono);color:var(--text3);margin-bottom:2.5rem}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:0.5px solid var(--border);padding:3rem 2rem 1.5rem;max-width:100%}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand .footer-logo{font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.footer-brand .footer-logo .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.footer-brand p{font-size:13px;color:var(--text3);line-height:1.7;max-width:280px}
+.footer-col h4{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;margin-bottom:1rem}
+.footer-col a,.footer-col span{display:block;font-size:13px;color:var(--text2);margin-bottom:8px;cursor:pointer;transition:color var(--transition)}
+.footer-col a:hover,.footer-col span:hover{color:var(--accent)}
+.footer-bottom{border-top:0.5px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:12px;color:var(--text3);font-family:var(--font-mono)}
+.footer-risk{font-size:11px;color:var(--text3);margin-top:1rem;padding:1rem;background:var(--surface);border-radius:var(--r);border:0.5px solid var(--border);line-height:1.6}
+
+/* PRODUCT DETAIL PAGE */
+.product-detail-hero{padding:3rem 2rem;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.product-detail-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;background:var(--surface);border:0.5px solid var(--border2);font-size:11px;font-family:var(--font-mono);color:var(--accent);margin-bottom:1rem}
+.product-detail-title{font-family:var(--font-head);font-size:2.5rem;font-weight:800;color:var(--text);line-height:1.1;margin-bottom:1rem;letter-spacing:-0.02em}
+.product-detail-desc{color:var(--text2);font-size:15px;line-height:1.7;margin-bottom:2rem;font-weight:300}
+.product-detail-screen{background:var(--surface);border-radius:var(--r2);border:0.5px solid var(--border);height:300px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text3);text-align:center;line-height:2;position:relative;overflow:hidden}
+.screen-mock{width:100%;height:100%;padding:1rem}
+.chart-bar{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:1rem}
+.bar{background:var(--accent);border-radius:3px 3px 0 0;opacity:0.6;flex:1}
+.bar.up{background:var(--green)}
+.bar.down{background:var(--red);opacity:0.5}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:2rem}
+.spec-item{background:var(--surface);border-radius:var(--r);padding:12px;border:0.5px solid var(--border)}
+.spec-key{font-size:11px;font-family:var(--font-mono);color:var(--text3);margin-bottom:4px}
+.spec-val{font-size:14px;color:var(--text);font-weight:500}
+.faq-item{border-bottom:0.5px solid var(--border);padding:1.25rem 0}
+.faq-q{font-family:var(--font-head);font-weight:600;color:var(--text);margin-bottom:8px;font-size:15px;cursor:pointer}
+.faq-a{font-size:14px;color:var(--text2);line-height:1.7}
+
+/* BACK BUTTON */
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);background:var(--surface);border:0.5px solid var(--border2);font-size:13px;color:var(--text2);cursor:pointer;transition:all var(--transition);margin:1.5rem 2rem;font-family:var(--font-body)}
+.back-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* TESTIMONIALS */
+.testimonial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.testimonial{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:1.5rem}
+.testimonial-text{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1rem;font-style:italic}
+.testimonial-author{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;color:var(--accent);border:0.5px solid var(--border2)}
+.author-name{font-size:13px;font-weight:500;color:var(--text)}
+.author-role{font-size:12px;color:var(--text3)}
+
+/* CATEGORY HEADER */
+.cat-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border)}
+.cat-title{font-family:var(--font-head);font-size:1.3rem;font-weight:700;color:var(--text)}
+.cat-badge{padding:4px 12px;border-radius:100px;background:var(--surface);border:0.5px solid var(--border);font-size:11px;font-family:var(--font-mono);color:var(--text3)}
+
+@media(max-width:768px){
+.footer-top{grid-template-columns:1fr 1fr}
+.platform-block{grid-template-columns:1fr}
+.product-detail-hero{grid-template-columns:1fr}
+.support-grid{grid-template-columns:1fr}
+.docs-layout{grid-template-columns:1fr}
+.nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><span class="dot"></span>AlgoEdge</div>
+  <div class="nav-links">
+    <span class="nav-link active" onclick="showPage('home')">Home</span>
+    <span class="nav-link" onclick="showPage('products')">Products</span>
+    <span class="nav-link" onclick="showPage('platforms')">Platforms</span>
+    <span class="nav-link" onclick="showPage('docs')">Docs</span>
+    <span class="nav-link" onclick="showPage('support')">Support</span>
+    <span class="nav-link" onclick="showPage('about')">About</span>
+  </div>
+  <button class="nav-cta" onclick="showPage('products')">Browse Products</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-badge">Algorithmic Trading Software</div>
+    <h1>Professional Tools for<br><span class="accent">Algorithmic Traders</span></h1>
+    <p class="hero-sub">Precision-built indicators and automated systems for MetaTrader, cTrader, and NinjaTrader. Engineered for traders who demand structure and clarity.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('products')">Explore Products</button>
+      <button class="btn-secondary" onclick="showPage('docs')">View Documentation</button>
+    </div>
+    <div class="platforms-strip">
+      <span class="platform-chip"><span class="dot"></span>MetaTrader 4</span>
+      <span class="platform-chip"><span class="dot"></span>MetaTrader 5</span>
+      <span class="platform-chip"><span class="dot"></span>cTrader</span>
+      <span class="platform-chip"><span class="dot"></span>NinjaTrader</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <section>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num">12<span>+</span></div><div class="stat-label">Tools Published</div></div>
+      <div class="stat-box"><div class="stat-num">4</div><div class="stat-label">Platforms Supported</div></div>
+      <div class="stat-box"><div class="stat-num">500<span>+</span></div><div class="stat-label">Active Users</div></div>
+      <div class="stat-box"><div class="stat-num">99<span>%</span></div><div class="stat-label">Uptime Reliability</div></div>
+    </div>
+
+    <div class="section-label">Core Advantages</div>
+    <h2>Built for Precision.<br>Designed for Clarity.</h2>
+    <p class="section-sub">Every tool is developed with one goal — to give traders a structural edge through clean, reliable software.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">⚙</div>
+        <div class="card-title">Structured Logic</div>
+        <div class="card-desc">Every indicator and system is built on clearly defined, rule-based logic — no black box approaches.</div>
+        <div class="card-tag">Transparent</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Multi-Platform</div>
+        <div class="card-desc">Tools available across MT4, MT5, cTrader, and NinjaTrader. Trade on your preferred platform.</div>
+        <div class="card-tag">Cross-Platform</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔬</div>
+        <div class="card-title">Backtested Systems</div>
+        <div class="card-desc">All automated systems are designed with testability in mind, supporting rigorous historical analysis.</div>
+        <div class="card-tag">Verifiable</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📖</div>
+        <div class="card-title">Full Documentation</div>
+        <div class="card-desc">Every product ships with complete guides, installation instructions, and usage documentation.</div>
+        <div class="card-tag">Well-Documented</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🛡</div>
+        <div class="card-title">Marketplace Verified</div>
+        <div class="card-desc">Distributed through official platform marketplaces — MetaTrader Market, cTrader Store, and more.</div>
+        <div class="card-tag">Trusted Source</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <div class="card-title">Active Support</div>
+        <div class="card-desc">Dedicated support via email and Telegram. Issues are addressed promptly and professionally.</div>
+        <div class="card-tag">Responsive</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section>
+    <div class="section-label">Featured Products</div>
+    <h2>Popular Tools</h2>
+    <p class="section-sub">A selection of our most widely-used trading tools across platforms.</p>
+    <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="product-card" onclick="showProductDetail('structure-pro')">
+        <div class="product-img">
+          <div class="screen-mock">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:8px;font-family:var(--font-mono)">STRUCTURE PRO — MT5</div>
+            <div class="chart-bar">
+              <div class="bar up" style="height:40%"></div><div class="bar up" style="height:55%"></div>
+              <div class="bar down" style="height:65%"></div><div class="bar up" style="height:45%"></div>
+              <div class="bar up" style="height:80%"></div><div class="bar down" style="height:60%"></div>
+              <div class="bar up" style="height:70%"></div><div class="bar up" style="height:90%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="product-body">
+          <div class="product-platform">MT4 / MT5</div>
+          <div class="product-name">Structure Pro</div>
+          <div class="product-desc">Automated market structure detection with swing high/low identification and break-of-structure alerts.</div>
+          <div class="product-tags"><span class="tag">Market Structure</span><span class="tag">Alerts</span><span class="tag">BOS/CHoCH</span></div>
+        </div>
+        <div class="product-footer">
+          <button class="btn-sm btn-sm-primary" onclick="showProductDetail('structure-pro');event.stopPropagation()">View Details</button>
+          <button class="btn-sm btn-sm-outline">Marketplace →</button>
+        </div>
+      </div>
+      <div class="product-card" onclick="showProductDetail('range-hunter')">
+        <div class="product-img">
+          <div class="screen-mock">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:8px;font-family:var(--font-mono)">RANGE HUNTER — CTRADER</div>
+            <div style="display:flex;gap:4px;height:120px;align-items:center;justify-content:center">
+              <div style="width:80%;height:60%;border:1px solid var(--accent);border-radius:4px;position:relative;opacity:0.5">
+                <div style="position:absolute;top:0;left:0;right:0;height:1px;background:var(--accent);opacity:0.6"></div>
+                <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--amber);opacity:0.6"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="product-body">
+          <div class="product-platform">cTrader</div>
+          <div class="product-name">Range Hunter</div>
+          <div class="product-desc">Automated detection and visualization of consolidation ranges with breakout probability scoring.</div>
+          <div class="product-tags"><span class="tag">Range Detection</span><span class="tag">Breakout</span><span class="tag">cAlgo</span></div>
+        </div>
+        <div class="product-footer">
+          <button class="btn-sm btn-sm-primary" onclick="showProductDetail('range-hunter');event.stopPropagation()">View Details</button>
+          <button class="btn-sm btn-sm-outline">Marketplace →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">
+          <div class="screen-mock">
+            <div style="font-size:10px;color:var(--text3);margin-bottom:8px;font-family:var(--font-mono)">ORDER FLOW BOT — NT8</div>
+            <div style="font-size:24px;color:var(--accent);opacity:0.4;margin-top:20px">▶</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:8px">Automated Execution Engine</div>
+          </div>
+        </div>
+        <div class="product-body">
+          <div class="product-platform">NinjaTrader</div>
+          <div class="product-name">Order Flow Bot</div>
+          <div class="product-desc">Automated trading system based on order flow imbalance analysis with configurable risk parameters.</div>
+          <div class="product-tags"><span class="tag">Order Flow</span><span class="tag">Automated</span><span class="tag">NT8</span></div>
+        </div>
+        <div class="product-footer">
+          <button class="btn-sm btn-sm-primary">View Details</button>
+          <button class="btn-sm btn-sm-outline">Marketplace →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section>
+    <div class="section-label">Testimonials</div>
+    <h2>Trader Feedback</h2>
+    <p class="section-sub">What traders say about using AlgoEdge tools in their workflow.</p>
+    <div class="testimonial-grid">
+      <div class="testimonial">
+        <div class="testimonial-text">"Structure Pro changed how I read price action. The BOS detection is clean and non-repaint — exactly what I needed."</div>
+        <div class="testimonial-author"><div class="avatar">JM</div><div><div class="author-name">J. Martinez</div><div class="author-role">Forex Trader · MT5</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="testimonial-text">"Range Hunter on cTrader is one of the most practical tools I've added. The visual clarity alone saves significant screen time."</div>
+        <div class="testimonial-author"><div class="avatar">TK</div><div><div class="author-name">T. Kowalski</div><div class="author-role">Prop Trader · cTrader</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="testimonial-text">"Documentation is thorough and the support team responded within a day. Rare for indie software in this space."</div>
+        <div class="testimonial-author"><div class="avatar">AS</div><div><div class="author-name">A. Singh</div><div class="author-role">Systematic Trader · NinjaTrader</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <section style="text-align:center;padding:4rem 2rem">
+    <div class="section-label">Get Started</div>
+    <h2>Ready to add structure<br>to your trading?</h2>
+    <p class="section-sub" style="margin:0 auto 2rem">Browse the full product catalog or read the documentation to understand how each tool integrates into your workflow.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" onclick="showPage('products')">Browse All Products</button>
+      <button class="btn-secondary" onclick="showPage('platforms')">Platform Guides</button>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCTS PAGE -->
+<div id="page-products" class="page">
+  <section style="padding-top:3rem">
+    <div class="section-label">Product Catalog</div>
+    <h2>All Trading Tools</h2>
+    <p class="section-sub">Browse the complete catalog of indicators and automated systems by platform.</p>
+
+    <div style="margin-bottom:3rem">
+      <div class="cat-header"><div class="cat-title">MT4 / MT5 Tools</div><div class="cat-badge">MetaTrader</div></div>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+        <div class="product-card" onclick="showProductDetail('structure-pro')">
+          <div class="product-img"><div class="screen-mock"><div style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">Structure Detection Engine</div><div class="chart-bar"><div class="bar up" style="height:40%"></div><div class="bar up" style="height:70%"></div><div class="bar down" style="height:50%"></div><div class="bar up" style="height:85%"></div><div class="bar up" style="height:65%"></div><div class="bar down" style="height:45%"></div></div></div></div>
+          <div class="product-body"><div class="product-platform">MT4 / MT5</div><div class="product-name">Structure Pro</div><div class="product-desc">Market structure detection with BOS/CHoCH labeling and directional bias tools.</div><div class="product-tags"><span class="tag">Structure</span><span class="tag">BOS</span><span class="tag">CHoCH</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+        <div class="product-card">
+          <div class="product-img"><div class="screen-mock" style="font-size:10px;color:var(--text3);font-family:var(--font-mono);padding-top:2rem">Liquidity Zone Mapper<br><br>■■■■■■■■ H4 ZONES<br>■■■■■ D1 ZONES</div></div>
+          <div class="product-body"><div class="product-platform">MT4 / MT5</div><div class="product-name">Liquidity Mapper</div><div class="product-desc">Identifies and visualizes key liquidity pools and order blocks across multiple timeframes.</div><div class="product-tags"><span class="tag">Liquidity</span><span class="tag">Order Blocks</span><span class="tag">HTF</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+        <div class="product-card">
+          <div class="product-img"><div class="screen-mock" style="font-size:10px;color:var(--text3);font-family:var(--font-mono);padding-top:2rem">Session Overlay v2.1<br><br>LONDON  ████<br>NY      ████<br>TOKYO   ██</div></div>
+          <div class="product-body"><div class="product-platform">MT4 / MT5</div><div class="product-name">Session Overlay</div><div class="product-desc">Visual session highlighter for London, New York, and Asian sessions with kill zone markers.</div><div class="product-tags"><span class="tag">Sessions</span><span class="tag">Kill Zones</span><span class="tag">Visual</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:3rem">
+      <div class="cat-header"><div class="cat-title">cTrader Tools</div><div class="cat-badge">cAlgo</div></div>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+        <div class="product-card" onclick="showProductDetail('range-hunter')">
+          <div class="product-img"><div class="screen-mock"><div style="font-size:10px;color:var(--text3);margin-bottom:8px;font-family:var(--font-mono)">Range Hunter 3.0</div><div style="display:flex;gap:4px;height:100px;align-items:center;justify-content:center"><div style="width:80%;height:55%;border:1px solid var(--accent);border-radius:4px;opacity:0.4"></div></div></div></div>
+          <div class="product-body"><div class="product-platform">cTrader / cAlgo</div><div class="product-name">Range Hunter</div><div class="product-desc">Consolidation range detection with automated breakout alerts and probability scoring.</div><div class="product-tags"><span class="tag">Ranges</span><span class="tag">Breakout</span><span class="tag">Alerts</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+        <div class="product-card">
+          <div class="product-img"><div class="screen-mock" style="font-size:10px;color:var(--text3);font-family:var(--font-mono);padding-top:2rem">Trend Filter cBot<br><br>EMA CLOUD: BULLISH<br>RSI: 58.4 — NEUTRAL<br>SIGNAL: LONG BIAS</div></div>
+          <div class="product-body"><div class="product-platform">cTrader / cAlgo</div><div class="product-name">Trend Filter Bot</div><div class="product-desc">Automated trend-following cBot with multi-indicator confirmation and configurable entry logic.</div><div class="product-tags"><span class="tag">Trend</span><span class="tag">cBot</span><span class="tag">Automated</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="cat-header"><div class="cat-title">NinjaTrader Tools</div><div class="cat-badge">NT8</div></div>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">
+        <div class="product-card">
+          <div class="product-img"><div class="screen-mock" style="font-size:10px;color:var(--text3);font-family:var(--font-mono);padding-top:1.5rem">Order Flow Bot — NT8<br><br>▲ BUY IMBALANCE<br>████████████ 73%<br>▼ SELL 27%</div></div>
+          <div class="product-body"><div class="product-platform">NinjaTrader 8</div><div class="product-name">Order Flow Bot</div><div class="product-desc">Automated system based on order flow imbalance detection with configurable risk management.</div><div class="product-tags"><span class="tag">Order Flow</span><span class="tag">Bot</span><span class="tag">Risk Mgmt</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+        <div class="product-card">
+          <div class="product-img"><div class="screen-mock" style="font-size:10px;color:var(--text3);font-family:var(--font-mono);padding-top:2rem">Volume Profile NT8<br><br>HVN ████████<br>POC ███████████<br>LVN ████</div></div>
+          <div class="product-body"><div class="product-platform">NinjaTrader 8</div><div class="product-name">Volume Profile Suite</div><div class="product-desc">Advanced volume profile indicator with POC, HVN, LVN identification and value area calculation.</div><div class="product-tags"><span class="tag">Volume</span><span class="tag">Profile</span><span class="tag">POC</span></div></div>
+          <div class="product-footer"><button class="btn-sm btn-sm-primary">View Details</button><button class="btn-sm btn-sm-outline">Buy →</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCT DETAIL PAGE (dynamic) -->
+<div id="page-product-detail" class="page">
+  <div id="product-detail-content"></div>
+</div>
+
+<!-- PLATFORMS PAGE -->
+<div id="page-platforms" class="page">
+  <section style="padding-top:3rem">
+    <div class="section-label">Platform Compatibility</div>
+    <h2>Supported Platforms</h2>
+    <p class="section-sub">AlgoEdge tools are available across four major trading platforms. Each integration is built natively for the platform's language and architecture.</p>
+
+    <div class="platform-block">
+      <div>
+        <div class="platform-num">01</div>
+        <div class="platform-name">MetaTrader 4 & 5</div>
+        <div class="platform-desc">The world's most widely used retail trading platforms. AlgoEdge tools for MT4/MT5 are written in MQL4/MQL5 and distributed through the MetaTrader Market.</div>
+        <div class="platform-features">
+          <div class="pf">Custom indicators (.ex4 / .ex5)</div>
+          <div class="pf">Expert Advisors (automated systems)</div>
+          <div class="pf">Multi-timeframe analysis support</div>
+          <div class="pf">MetaTrader Market distribution</div>
+          <div class="pf">MT5 hedging and netting accounts</div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:8px">
+          <button class="btn-sm btn-sm-primary" onclick="showPage('products')">View MT4/MT5 Tools</button>
+          <button class="btn-sm btn-sm-outline">MQL5 Market →</button>
+        </div>
+      </div>
+      <div class="platform-visual">MetaTrader 4 / 5<br>MQL4 · MQL5<br>Expert Advisors<br>Indicators</div>
+    </div>
+
+    <div class="platform-block reverse">
+      <div>
+        <div class="platform-num">02</div>
+        <div class="platform-name">cTrader</div>
+        <div class="platform-desc">A professional ECN/STP trading platform with a powerful algorithmic trading framework via cAlgo. AlgoEdge cTrader tools use C# and are published on the cTrader Store.</div>
+        <div class="platform-features">
+          <div class="pf">cBots (automated trading robots)</div>
+          <div class="pf">Custom cAlgo indicators</div>
+          <div class="pf">C# based — strongly typed</div>
+          <div class="pf">cTrader Store distribution</div>
+          <div class="pf">Level 2 pricing and depth of market</div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:8px">
+          <button class="btn-sm btn-sm-primary" onclick="showPage('products')">View cTrader Tools</button>
+          <button class="btn-sm btn-sm-outline">cTrader Store →</button>
+        </div>
+      </div>
+      <div class="platform-visual">cTrader<br>cAlgo · C#<br>cBots · Indicators<br>ECN Trading</div>
+    </div>
+
+    <div class="platform-block">
+      <div>
+        <div class="platform-num">03</div>
+        <div class="platform-name">NinjaTrader</div>
+        <div class="platform-desc">A leading platform for futures and forex traders in North America. AlgoEdge tools for NT8 are developed in C# using the NinjaScript API.</div>
+        <div class="platform-features">
+          <div class="pf">NinjaScript strategies (automated)</div>
+          <div class="pf">Custom NinjaTrader indicators</div>
+          <div class="pf">Futures and forex compatible</div>
+          <div class="pf">NinjaTrader Ecosystem distribution</div>
+          <div class="pf">Advanced order management</div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:8px">
+          <button class="btn-sm btn-sm-primary" onclick="showPage('products')">View NT8 Tools</button>
+          <button class="btn-sm btn-sm-outline">NT Ecosystem →</button>
+        </div>
+      </div>
+      <div class="platform-visual">NinjaTrader 8<br>NinjaScript · C#<br>Futures · Forex<br>Strategies</div>
+    </div>
+  </section>
+</div>
+
+<!-- DOCS PAGE -->
+<div id="page-docs" class="page">
+  <section style="padding-top:3rem">
+    <div class="section-label">Documentation</div>
+    <h2>Guides & Reference</h2>
+    <p class="section-sub">Everything you need to install, configure, and use AlgoEdge tools effectively.</p>
+    <div class="docs-layout">
+      <div class="docs-sidebar">
+        <div class="docs-cat">Getting Started</div>
+        <span class="docs-link active" onclick="showDoc('install')">Installation Guide</span>
+        <span class="docs-link" onclick="showDoc('setup')">Platform Setup</span>
+        <span class="docs-link" onclick="showDoc('first-run')">First Run</span>
+        <div class="docs-cat">Products</div>
+        <span class="docs-link" onclick="showDoc('structure-pro-doc')">Structure Pro</span>
+        <span class="docs-link" onclick="showDoc('range-hunter-doc')">Range Hunter</span>
+        <span class="docs-link" onclick="showDoc('orderflow-doc')">Order Flow Bot</span>
+        <div class="docs-cat">Reference</div>
+        <span class="docs-link" onclick="showDoc('faq')">FAQ</span>
+        <span class="docs-link" onclick="showDoc('troubleshoot')">Troubleshooting</span>
+      </div>
+      <div class="docs-content" id="docs-content">
+        <div class="docs-article">
+          <h3>Installation Guide</h3>
+          <p>This guide covers the general installation process for all AlgoEdge products. The steps vary slightly by platform but follow the same core workflow.</p>
+          <p>Before installing, ensure you have a supported version of your trading platform installed and have purchased the product from the official marketplace.</p>
+          <p><strong style="color:var(--text)">MetaTrader 4 / 5</strong></p>
+          <ol class="step-list">
+            <li>Purchase the product from the MQL5 Market inside your MetaTrader terminal.</li>
+            <li>Navigate to <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">File → Open Data Folder</span> in your terminal.</li>
+            <li>Copy the downloaded file into the <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">MQL4/Indicators</span> or <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">MQL5/Indicators</span> directory.</li>
+            <li>Restart MetaTrader or right-click the Navigator panel and select Refresh.</li>
+            <li>Drag the indicator from the Navigator panel onto a chart.</li>
+          </ol>
+          <div class="code-block">// Verify installation in MT5 terminal<br>// Navigator → Indicators → AlgoEdge → [ProductName]<br>// Double-click or drag to active chart</div>
+          <p><strong style="color:var(--text)">cTrader</strong></p>
+          <ol class="step-list">
+            <li>Download the .algo file from the cTrader Store purchase page.</li>
+            <li>Open cTrader and navigate to <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">Automate → References</span>.</li>
+            <li>Click Import and select the downloaded .algo file.</li>
+            <li>The indicator or cBot will appear in your Automate panel.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SUPPORT PAGE -->
+<div id="page-support" class="page">
+  <section style="padding-top:3rem">
+    <div class="section-label">Support</div>
+    <h2>Get Help</h2>
+    <p class="section-sub">We're here to help. Choose the best contact method for your situation.</p>
+    <div class="support-grid">
+      <div class="contact-form">
+        <h3>Send a Message</h3>
+        <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full name"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com"></div>
+        <div class="form-group"><label>Product</label>
+          <select><option>Select a product...</option><option>Structure Pro</option><option>Range Hunter</option><option>Order Flow Bot</option><option>Liquidity Mapper</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Describe your issue or question in detail..."></textarea></div>
+        <button class="btn-primary" style="width:100%">Submit Request</button>
+        <p style="font-size:12px;color:var(--text3);margin-top:1rem;font-family:var(--font-mono)">Typical response time: 24–48 hours on business days.</p>
+      </div>
+      <div class="contact-info">
+        <div class="contact-card">
+          <div class="contact-card-icon">✉</div>
+          <div>
+            <div class="contact-card-title">Email Support</div>
+            <div class="contact-card-text">support@algoedge.io<br>For billing, licensing, and technical issues.</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">✈</div>
+          <div>
+            <div class="contact-card-title">Telegram Community</div>
+            <div class="contact-card-text">@AlgoEdgeSupport<br>Community discussions and quick questions.</div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">📖</div>
+          <div>
+            <div class="contact-card-title">Documentation</div>
+            <div class="contact-card-text">Check the docs before opening a ticket — most questions are covered.<br><span style="color:var(--accent);cursor:pointer" onclick="showPage('docs')">Browse Docs →</span></div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-icon">?</div>
+          <div>
+            <div class="contact-card-title">Common Questions</div>
+            <div class="contact-card-text">Installation issues? License not activating? Check the troubleshooting guide first.<br><span style="color:var(--accent);cursor:pointer" onclick="showDoc('troubleshoot');showPage('docs')">Troubleshooting →</span></div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--r);padding:1rem;border:0.5px solid var(--border);margin-top:0.5rem">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:6px;letter-spacing:0.05em">SUPPORT HOURS</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.8">Monday – Friday<br>09:00 – 18:00 UTC</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="page">
+  <div class="about-hero" style="padding-top:3rem">
+    <div class="section-label">About AlgoEdge</div>
+    <h2>Built by a trader.<br>Designed for traders.</h2>
+    <p style="color:var(--text2);font-size:1rem;line-height:1.8;font-weight:300;margin-top:1rem">AlgoEdge develops professional algorithmic trading tools for serious traders across multiple platforms. Our focus is on structured, transparent tools — not black-box systems or overpromised results.</p>
+  </div>
+  <section style="padding-top:1rem">
+    <div class="section-label">Our Values</div>
+    <div class="values-grid">
+      <div class="value-card"><div class="value-icon">🔎</div><div class="value-title">Transparency</div><div class="value-text">Every tool is clearly documented. We explain how things work, not just what they do.</div></div>
+      <div class="value-card"><div class="value-icon">⚙</div><div class="value-title">Precision Engineering</div><div class="value-text">Tools are built to be accurate, non-repainting, and structurally sound across market conditions.</div></div>
+      <div class="value-card"><div class="value-icon">📐</div><div class="value-title">Structured Approach</div><div class="value-text">We believe trading requires systematic frameworks, not emotional discretion. Our tools reflect that.</div></div>
+      <div class="value-card"><div class="value-icon">🌐</div><div class="value-title">Platform Breadth</div><div class="value-text">We support MT4, MT5, cTrader, and NinjaTrader — meeting traders where they already work.</div></div>
+    </div>
+    <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:2.5rem;max-width:700px">
+      <div class="section-label">Development Philosophy</div>
+      <p style="color:var(--text2);font-size:15px;line-height:1.9;font-weight:300">We don't build tools to follow trends. Every product at AlgoEdge starts with a clearly defined problem a trader actually faces — then we engineer a solution that is clean, testable, and documented well enough that the trader understands exactly what they're running on their charts.</p>
+      <p style="color:var(--text2);font-size:15px;line-height:1.9;font-weight:300;margin-top:1rem">We're not a large corporation. We're developers who trade, and we build tools we'd want to use ourselves.</p>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer id="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo"><span class="dot"></span>AlgoEdge</div>
+        <p>Professional algorithmic trading software for MetaTrader, cTrader, and NinjaTrader platforms.</p>
+        <div class="footer-risk">⚠ Trading involves significant risk of loss. Past performance does not guarantee future results. AlgoEdge tools are software products, not financial advice.</div>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <span onclick="showPage('products')">MT4 / MT5 Tools</span>
+        <span onclick="showPage('products')">cTrader Tools</span>
+        <span onclick="showPage('products')">NinjaTrader Tools</span>
+        <span onclick="showPage('platforms')">Platform Guide</span>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <span onclick="showPage('docs')">Documentation</span>
+        <span onclick="showPage('support')">Support</span>
+        <span onclick="showDoc('faq');showPage('docs')">FAQ</span>
+        <span onclick="showDoc('install');showPage('docs')">Installation</span>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <span onclick="showPage('about')">About</span>
+        <span onclick="showPage('legal-privacy')">Privacy Policy</span>
+        <span onclick="showPage('legal-terms')">Terms of Service</span>
+        <span onclick="showPage('legal-risk')">Risk Disclaimer</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 AlgoEdge. All rights reserved.</p>
+      <p style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">Not affiliated with MetaQuotes, Spotware, or NinjaTrader Group.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- LEGAL PAGES -->
+<div id="page-legal-privacy" class="page">
+  <div class="legal-content">
+    <h2>Privacy Policy</h2>
+    <p class="legal-date">Last updated: January 1, 2025</p>
+    <h3>1. Information We Collect</h3>
+    <p>AlgoEdge collects information you provide directly when contacting support, purchasing products through third-party marketplaces, or subscribing to updates. This may include your name, email address, and platform license details.</p>
+    <h3>2. Use of Information</h3>
+    <p>We use collected information solely to fulfill product licenses, provide support, and communicate product updates. We do not sell or share personal data with third parties for marketing purposes.</p>
+    <h3>3. Third-Party Marketplaces</h3>
+    <p>Products distributed through MetaTrader Market, cTrader Store, and NinjaTrader Ecosystem are governed by those platforms' respective privacy policies. AlgoEdge does not control data collected by those platforms.</p>
+    <h3>4. Data Retention</h3>
+    <p>Support communications are retained for up to 2 years. License records are retained for the duration required by applicable law.</p>
+    <h3>5. Contact</h3>
+    <p>For privacy-related inquiries, contact privacy@algoedge.io</p>
+  </div>
+</div>
+
+<div id="page-legal-terms" class="page">
+  <div class="legal-content">
+    <h2>Terms of Service</h2>
+    <p class="legal-date">Last updated: January 1, 2025</p>
+    <h3>1. License</h3>
+    <p>Purchase of an AlgoEdge product grants you a non-exclusive, non-transferable license to use the software on a single trading account or platform instance, unless otherwise specified at time of purchase.</p>
+    <h3>2. Restrictions</h3>
+    <p>You may not reverse engineer, redistribute, resell, or sublicense AlgoEdge products. Sharing product files without a valid license for each recipient is prohibited.</p>
+    <h3>3. No Financial Advice</h3>
+    <p>AlgoEdge products are software tools only. Nothing on this website or within our products constitutes financial advice, investment advice, or trading recommendations.</p>
+    <h3>4. Limitation of Liability</h3>
+    <p>AlgoEdge shall not be liable for any trading losses incurred through the use of our software. Software is provided as-is without warranty of profitability.</p>
+    <h3>5. Updates and Discontinuation</h3>
+    <p>AlgoEdge may update, modify, or discontinue products at any time. We will make reasonable efforts to notify users of significant changes.</p>
+  </div>
+</div>
+
+<div id="page-legal-risk" class="page">
+  <div class="legal-content">
+    <h2>Risk Disclaimer</h2>
+    <p class="legal-date">Mandatory disclosure for financial software products</p>
+    <h3>Trading Risk</h3>
+    <p>Trading financial instruments including foreign exchange (forex), futures, stocks, and contracts for difference (CFDs) carries a high level of risk. It is possible to lose more than your initial deposit. You should only trade with capital you can afford to lose.</p>
+    <h3>No Guarantee of Results</h3>
+    <p>Past performance of any AlgoEdge product, indicator, or strategy does not guarantee future results. Backtesting results may not reflect real-market performance due to factors including slippage, liquidity, and execution differences.</p>
+    <h3>Software Disclaimer</h3>
+    <p>AlgoEdge tools are analytical and automation software. They do not make trading decisions on your behalf in terms of financial advice. The user assumes full responsibility for all trade decisions made using or influenced by AlgoEdge software.</p>
+    <h3>Regulatory Notice</h3>
+    <p>AlgoEdge is a software company and is not a regulated financial institution. We do not provide regulated financial advice or portfolio management services. If you require financial advice, consult a licensed financial advisor in your jurisdiction.</p>
+  </div>
+</div>
+
+<script>
+const products={
+  'structure-pro':{
+    platform:'MT4 / MT5',badge:'MetaTrader',
+    name:'Structure Pro',
+    desc:'Automated market structure detection with swing high/low identification, Break of Structure (BOS) and Change of Character (CHoCH) labeling, and directional bias tools. Built for traders who use a structure-based methodology.',
+    features:['Non-repainting BOS and CHoCH detection','Swing high/low identification with configurable sensitivity','Multi-timeframe structure alignment panel','Visual directional bias indicator','Alert system for structure breaks','Customizable colors and line styles'],
+    specs:[{k:'Platform',v:'MT4 & MT5'},{k:'Language',v:'MQL4 / MQL5'},{k:'Repaints',v:'No — confirmed bars only'},{k:'Timeframes',v:'All (M1 to MN)'},{k:'Alerts',v:'Email, Push, Pop-up'},{k:'License',v:'Single account'}],
+    faqs:[{q:'Does Structure Pro repaint?',a:'No. Structure levels are only drawn on confirmed (closed) bars. Once plotted, they do not move or repaint.'},{q:'Which MT version is this for?',a:'Structure Pro is available for both MT4 and MT5 as separate versions. Both are included with purchase.'},{q:'How do I install it?',a:'After purchase from the MQL5 Market, the indicator appears in your Navigator panel and can be dragged onto any chart.'}]
+  },
+  'range-hunter':{
+    platform:'cTrader / cAlgo',badge:'cTrader',
+    name:'Range Hunter',
+    desc:'Automated consolidation range detection for cTrader. Identifies periods of price compression, visualizes the range boundaries, and provides breakout alerts with configurable filters to reduce false signals.',
+    features:['Automatic range identification based on ATR compression','Dynamic range boundary visualization','Breakout detection with configurable buffer','Range age and size filters','Alert on range formation and breakout','C# based — native cTrader performance'],
+    specs:[{k:'Platform',v:'cTrader'},{k:'Language',v:'C# / cAlgo'},{k:'Type',v:'Custom Indicator'},{k:'Alerts',v:'Push notification, Email'},{k:'Distribution',v:'cTrader Store'},{k:'License',v:'Per cTrader account'}],
+    faqs:[{q:'Does Range Hunter work with cBots?',a:'Yes, the range levels can be accessed programmatically via API references if you are building your own cBot that uses Range Hunter data.'},{q:'How are ranges defined?',a:'Ranges are identified based on ATR compression thresholds and minimum consolidation periods. Both are configurable.'},{q:'Is this available on the cTrader Store?',a:'Yes. Search for "Range Hunter" in the cTrader Store or use the direct link provided after purchase.'}]
+  }
+};
+
+function showPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('page-'+pageId);
+  if(target){target.classList.add('active');window.scrollTo(0,0);}
+  document.querySelectorAll('.nav-link').forEach(l=>{
+    l.classList.remove('active');
+    if(l.getAttribute('onclick')&&l.getAttribute('onclick').includes("'"+pageId+"'"))l.classList.add('active');
+  });
+}
+
+function showProductDetail(id){
+  const p=products[id];
+  if(!p)return;
+  const content=document.getElementById('product-detail-content');
+  content.innerHTML=`
+    <button class="back-btn" onclick="showPage('products')">← Back to Products</button>
+    <div class="product-detail-hero">
+      <div>
+        <div class="product-detail-badge">${p.badge}</div>
+        <div class="product-detail-title">${p.name}</div>
+        <div class="product-detail-desc">${p.desc}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary">Purchase on Marketplace →</button>
+          <button class="btn-secondary" onclick="showPage('docs')">View Documentation</button>
+        </div>
+      </div>
+      <div class="product-detail-screen">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--text3);text-align:center;line-height:2.2">
+          ${p.name} Preview<br>${p.platform}<br>[Screenshot placeholder]
+        </div>
+      </div>
+    </div>
+    <section style="padding-top:1rem">
+      <div class="section-label">Features</div>
+      <h2 style="font-size:1.6rem;margin-bottom:1.5rem">What's Included</h2>
+      <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:3rem">
+        ${p.features.map(f=>`<div class="card"><div class="card-title" style="font-size:14px">${f}</div></div>`).join('')}
+      </div>
+      <div class="section-label">Specifications</div>
+      <h2 style="font-size:1.6rem;margin-bottom:1.5rem">Technical Details</h2>
+      <div class="spec-grid" style="max-width:600px;margin-bottom:3rem">
+        ${p.specs.map(s=>`<div class="spec-item"><div class="spec-key">${s.k}</div><div class="spec-val">${s.v}</div></div>`).join('')}
+      </div>
+      <div class="section-label">FAQ</div>
+      <h2 style="font-size:1.6rem;margin-bottom:1rem">Common Questions</h2>
+      <div style="max-width:700px;margin-bottom:3rem">
+        ${p.faqs.map(f=>`<div class="faq-item"><div class="faq-q">${f.q}</div><div class="faq-a">${f.a}</div></div>`).join('')}
+      </div>
+      <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:2rem;max-width:600px;display:flex;flex-direction:column;gap:1rem">
+        <div class="section-label">Purchase</div>
+        <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:700;color:var(--text)">Available on Official Marketplace</div>
+        <div style="font-size:14px;color:var(--text2)">This product is sold exclusively through the official ${p.badge} marketplace.</div>
+        <button class="btn-primary" style="width:fit-content">Go to Marketplace →</button>
+      </div>
+    </section>`;
+  showPage('product-detail');
+}
+
+const docContent={
+  install:{title:'Installation Guide',content:`<p>This guide covers the general installation process for all AlgoEdge products.</p><p><strong style="color:var(--text)">MetaTrader 4 / 5</strong></p><ol class="step-list"><li>Purchase the product from the MQL5 Market inside your MetaTrader terminal.</li><li>Navigate to <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">File → Open Data Folder</span>.</li><li>Copy the file into <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">MQL4/Indicators</span> or <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">MQL5/Indicators</span>.</li><li>Restart MetaTrader or refresh the Navigator panel.</li><li>Drag the indicator from Navigator onto a chart.</li></ol><div class="code-block">// MetaTrader data folder path (Windows)<br>C:\\Users\\[User]\\AppData\\Roaming\\MetaQuotes\\Terminal\\[ID]\\MQL5\\</div><p><strong style="color:var(--text)">cTrader</strong></p><ol class="step-list"><li>Download the .algo file from cTrader Store.</li><li>Open cTrader → Automate → References.</li><li>Click Import and select the .algo file.</li><li>The tool appears in your Automate panel.</li></ol>`},
+  faq:{title:'Frequently Asked Questions',content:`<div class="faq-item"><div class="faq-q">Do products work on a demo account?</div><div class="faq-a">Yes. All AlgoEdge products work on both demo and live accounts. We recommend testing on demo first.</div></div><div class="faq-item"><div class="faq-q">Can I use one license on multiple accounts?</div><div class="faq-a">Standard licenses cover one account. Multi-license options are available — contact support@algoedge.io.</div></div><div class="faq-item"><div class="faq-q">Do indicators repaint?</div><div class="faq-a">No. All AlgoEdge indicators are designed to be non-repainting. Values are only confirmed on closed bars.</div></div><div class="faq-item"><div class="faq-q">What platforms are supported?</div><div class="faq-a">MT4, MT5, cTrader (cAlgo), and NinjaTrader 8. Each product page specifies which platforms it supports.</div></div>`},
+  troubleshoot:{title:'Troubleshooting',content:`<p>Common issues and their solutions.</p><p><strong style="color:var(--text)">Indicator not appearing in Navigator (MT4/MT5)</strong></p><ol class="step-list"><li>Ensure the file is in the correct MQL folder (not just the terminal root).</li><li>Right-click the Navigator panel and select Refresh.</li><li>Check that the .ex4 or .ex5 file compiled without errors (View → Toolbox → Errors tab).</li></ol><p><strong style="color:var(--text)">License not activating</strong></p><ol class="step-list"><li>Ensure you're logged into the same account used for purchase.</li><li>For MQL5 Market products, activate via your MQL5.com account dashboard.</li><li>Contact support with your order number if the issue persists.</li></ol>`},
+  setup:{title:'Platform Setup',content:`<p>Instructions for setting up each platform to work optimally with AlgoEdge tools.</p><p><strong style="color:var(--text)">MetaTrader 5 — Recommended Settings</strong></p><ol class="step-list"><li>Enable WebRequest for the following URLs in Tools → Options → Expert Advisors if prompted.</li><li>Set chart timeframe synchronization to allow multi-timeframe indicators to function correctly.</li><li>Disable hardware acceleration if rendering glitches appear (Tools → Options → Charts).</li></ol>`},
+  'first-run':{title:'First Run',content:`<p>Once installed, here's how to get started with any AlgoEdge indicator.</p><ol class="step-list"><li>Open a chart with your preferred instrument and timeframe.</li><li>Drag the indicator from the Navigator panel onto the chart.</li><li>A settings dialog will open. Review default parameters before clicking OK.</li><li>The indicator will render on the chart. Hover over drawn objects to see labels and values.</li><li>Open the Inputs tab to adjust parameters to your trading style.</li></ol>`},
+  'structure-pro-doc':{title:'Structure Pro — User Guide',content:`<p>Structure Pro identifies market structure in real time, labeling swing points, Break of Structure (BOS), and Change of Character (CHoCH) events.</p><p><strong style="color:var(--text)">Key Parameters</strong></p><div class="code-block">SwingSensitivity   = 3     // Bars left and right for swing detection<br>ShowLabels        = true  // BOS / CHoCH labels on chart<br>AlertOnBOS        = true  // Send alert on confirmed break<br>ShowBiasPanel     = true  // Display directional bias panel</div><p><strong style="color:var(--text)">How Structure is Defined</strong></p><p>A BOS is confirmed when price closes beyond a prior swing high (bullish BOS) or swing low (bearish BOS). A CHoCH is identified when a BOS occurs in the counter-trend direction, signaling a potential shift in market direction.</p>`},
+  'range-hunter-doc':{title:'Range Hunter — User Guide',content:`<p>Range Hunter detects consolidation phases on cTrader by measuring ATR compression and identifying horizontal price boundaries.</p><p><strong style="color:var(--text)">Key Parameters</strong></p><div class="code-block">MinRangeBars      = 8     // Minimum bars to confirm a range<br>ATR_Period        = 14    // Period for ATR compression calc<br>CompressionRatio  = 0.5   // ATR ratio to define compression<br>AlertOnBreakout   = true  // Alert when price exits range</div>`},
+  'orderflow-doc':{title:'Order Flow Bot — User Guide',content:`<p>The Order Flow Bot for NinjaTrader 8 executes trades based on order flow imbalance signals derived from the order book and time & sales data.</p><p>Ensure NinjaTrader is connected to a live or simulated data feed before enabling the strategy.</p>`}
+};
+
+function showDoc(id){
+  const d=docContent[id];
+  if(!d)return;
+  document.getElementById('docs-content').innerHTML=`<div class="docs-article"><h3>${d.title}</h3>${d.content}</div>`;
+  document.querySelectorAll('.docs-link').forEach(l=>{
+    l.classList.toggle('active',l.getAttribute('onclick')&&l.getAttribute('onclick').includes("'"+id+"'"));
+  });
+}
+</script>
+</body>
+</html>
